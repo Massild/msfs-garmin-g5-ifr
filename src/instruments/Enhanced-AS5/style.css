@@ -1390,6 +1390,28 @@ as5-element #PFD .ap-infobar .fma-mode-alert {
     }
 }
 
+/* Added by Michael Livingston
+ * Purpose: Extended master slot (AP green / CW white) for aircraft with a GFC 500 style autopilot.
+ * Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.1.7 (CWS)
+ * Notes: Opt-in per aircraft; default behaviour unchanged. */
+as5-element #PFD .ap-infobar .ap-ext-master {
+    display: none;
+    padding: 0 var(--ap-infobar-annunciation-padding);
+    border-radius: 3px;
+}
+as5-element #PFD .ap-infobar[ext='1'] .ap-ext-master {
+    display: inline;
+}
+as5-element #PFD .ap-infobar[ext='1'] .ap-master-default {
+    display: none;
+}
+as5-element #PFD .ap-infobar .ap-ext-master[state='on'] {
+    color: var(--green);
+}
+as5-element #PFD .ap-infobar .ap-ext-master[state='cw'] {
+    color: var(--white);
+}
+
 /* ---- Selected altitude box blink animations ---- */
 
 @keyframes alt-alert-within1000-flash {

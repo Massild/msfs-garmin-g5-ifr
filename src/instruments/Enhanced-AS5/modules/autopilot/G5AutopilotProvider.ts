@@ -15,7 +15,7 @@ import {
 
 import { resolveNavRadioIndex } from '../common/Nav'
 import { ReactiveProvider } from '../common/Reactive'
-import { APInfoBarSubjects } from '../pfd/APInfoBar'
+import { APInfoBarSubjects, ExtMasterState } from '../pfd/APInfoBar'
 import {
     displayedVerticalArmedLabels,
     FmaModeSlotSource,
@@ -100,6 +100,18 @@ export class G5AutopilotProvider extends ReactiveProvider {
     private readonly altitudeHoldRef: ConsumerSubject<number>
     private readonly extAltsArmed: ConsumerSubject<boolean>
     private readonly extAltsCapture: ConsumerSubject<boolean>
+    private readonly extIas: ConsumerSubject<boolean>
+    private readonly extIasRef: ConsumerSubject<number>
+    private readonly extLvl: ConsumerSubject<boolean>
+    private readonly extCws: ConsumerSubject<boolean>
+
+    // Added by Michael Livingston
+    // Purpose: Master slot of a GFC 500 style autopilot: AP (green), CW (white) during control wheel steering.
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.1.7 (CWS)
+    // Notes: Opt-in per aircraft; default behaviour unchanged.
+    private readonly extMasterLabel = Subject.create('')
+    private readonly extMasterState = Subject.create<ExtMasterState>('off')
+    private readonly extActive = Subject.create(false)
     private readonly verticalSpeedSelected: ConsumerSubject<number>
 
     get subjects(): APInfoBarSubjects {
@@ -113,6 +125,9 @@ export class G5AutopilotProvider extends ReactiveProvider {
             verticalArmedSecondary: this.verticalArmedSecondary,
             verticalReference: this.verticalReference,
             hasAnnunciation: this.hasAnnunciation,
+            extActive: this.extActive,
+            extMasterLabel: this.extMasterLabel,
+            extMasterState: this.extMasterState,
         }
     }
 
@@ -151,6 +166,10 @@ export class G5AutopilotProvider extends ReactiveProvider {
         this.altitudeHoldRef = this.watch(sub.on('ap_altitude_hold_ref'), 0)
         this.extAltsArmed = this.watch(sub.on('ext_alts_armed'), false)
         this.extAltsCapture = this.watch(sub.on('ext_alts_capture'), false)
+        this.extIas = this.watch(sub.on('ext_ias'), false)
+        this.extIasRef = this.watch(sub.on('ext_ias_ref'), 0)
+        this.extLvl = this.watch(sub.on('ext_lvl'), false)
+        this.extCws = this.watch(sub.on('ext_cws'), false)
         this.verticalSpeedSelected = this.watch(sub.on('ap_vs_selected'), 0)
 
         this.apState = this.track(this.consume(sub.on('ap_master'), false).map(masterSlotState))
@@ -158,8 +177,18 @@ export class G5AutopilotProvider extends ReactiveProvider {
 
         const annunciating = this.track(
             MappedSubject.create(
-                ([ap, yd, lateral, lateralArmed, vertical, armedPrimary, armedSecondary]) =>
+                ([
+                    ap,
+                    yd,
+                    lateral,
+                    lateralArmed,
+                    vertical,
+                    armedPrimary,
+                    armedSecondary,
+                    extState,
+                ]) =>
                     ap === FmaMasterSlotState.On ||
+                    extState !== 'off' ||
                     yd === FmaMasterSlotState.On ||
                     lateral.active !== '' ||
                     lateralArmed !== '' ||
@@ -172,7 +201,8 @@ export class G5AutopilotProvider extends ReactiveProvider {
                 this.lateralArmed,
                 this.verticalSlot.subject,
                 this.verticalArmedPrimary,
-                this.verticalArmedSecondary
+                this.verticalArmedSecondary,
+                this.extMasterState
             )
         )
 
@@ -270,6 +300,14 @@ export class G5AutopilotProvider extends ReactiveProvider {
             const capturing = this.extAp.get() ? this.extAltsCapture.get() : this.altitudeArm.get()
             return capturing ? APVerticalModes.CAP : APVerticalModes.ALT
         }
+        // Added by Michael Livingston
+        // Purpose: Our own IAS mode (sim pitch hold with an adjusted pitch reference) shows as IAS; LVL shows as LVL / LVL.
+        // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.5.3.9 (LVL), §3.2.5.3 (IAS)
+        // Notes: Opt-in per aircraft; default behaviour unchanged.
+        if (this.extAp.get()) {
+            if (this.extLvl.get() && this.verticalSpeedHold.get()) return APVerticalModes.LEVEL
+            if (this.extIas.get() && this.pitchHold.get()) return APVerticalModes.FLC
+        }
         if (this.flcActive.get() || this.machHold.get()) return APVerticalModes.FLC
         if (this.verticalSpeedHold.get()) return APVerticalModes.VS
         if (this.pitchHold.get()) return APVerticalModes.PITCH
@@ -314,6 +352,11 @@ export class G5AutopilotProvider extends ReactiveProvider {
             case APVerticalModes.VS:
                 return formatVerticalSpeed(this.verticalSpeedSelected.get())
             case APVerticalModes.FLC:
+                // Added by Michael Livingston
+                // Purpose: Show the IAS reference of our own IAS mode.
+                // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.5.3 (IAS)
+                // Notes: Opt-in per aircraft; default behaviour unchanged.
+                if (this.extAp.get() && this.extIas.get()) return formatKnots(this.extIasRef.get())
                 return this.referenceInMach()
                     ? formatMach(this.machSelected.get())
                     : formatKnots(this.iasSelected.get())
@@ -341,5 +384,26 @@ export class G5AutopilotProvider extends ReactiveProvider {
         this.verticalArmedPrimary.set(displayed[0] ?? '')
         this.verticalArmedSecondary.set(displayed[1] ?? '')
         this.verticalReference.set(this.resolveReference(data.verticalActive))
+        this.updateExtMaster()
+    }
+
+    // Added by Michael Livingston
+    // Purpose: Master slot of a GFC 500 style autopilot: AP (green), CW (white) during control wheel steering.
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.1.7 (CWS)
+    // Notes: Opt-in per aircraft; default behaviour unchanged.
+    private updateExtMaster(): void {
+        const ext = this.extAp.get()
+        this.extActive.set(ext)
+        if (!ext) return
+        if (this.extCws.get()) {
+            this.extMasterLabel.set('CW')
+            this.extMasterState.set('cw')
+        } else if (this.apState.get() === FmaMasterSlotState.On) {
+            this.extMasterLabel.set('AP')
+            this.extMasterState.set('on')
+        } else {
+            this.extMasterLabel.set('')
+            this.extMasterState.set('off')
+        }
     }
 }

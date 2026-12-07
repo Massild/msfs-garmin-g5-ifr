@@ -95,6 +95,14 @@ export interface G5CustomEvents {
     // Notes: Opt-in per aircraft; default behaviour unchanged.
     ext_alts_armed: boolean
     ext_alts_capture: boolean
+    // Added by Michael Livingston
+    // Purpose: Modes the sim autopilot cannot report: our own IAS mode and its speed reference, LVL / LVL, and CWS (control wheel steering).
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.1.7 (CWS), §3.2.5.3.9 (LVL), §3.2.5.3 (IAS)
+    // Notes: Opt-in per aircraft; default behaviour unchanged.
+    ext_ias: boolean
+    ext_ias_ref: number
+    ext_lvl: boolean
+    ext_cws: boolean
 }
 
 /** Root topics of indexed G5 events. Only their index-suffixed variants are published. */
@@ -169,6 +177,10 @@ const G5_CUSTOM_SIMVARS = new Map<
     ['ap_altitude_hold_ref', { name: 'AUTOPILOT ALTITUDE LOCK VAR:2', type: SimVarValueType.Feet }],
     ['ext_alts_armed', { name: 'L:AS5_EXT_AP_ALTS_ARMED', type: SimVarValueType.Bool }],
     ['ext_alts_capture', { name: 'L:AS5_EXT_AP_ALTS_CAPTURE', type: SimVarValueType.Bool }],
+    ['ext_ias', { name: 'L:AS5_EXT_AP_IAS', type: SimVarValueType.Bool }],
+    ['ext_ias_ref', { name: 'L:AS5_EXT_AP_IAS_REF', type: SimVarValueType.Knots }],
+    ['ext_lvl', { name: 'L:AS5_EXT_AP_LVL', type: SimVarValueType.Bool }],
+    ['ext_cws', { name: 'L:AS5_EXT_AP_CWS', type: SimVarValueType.Bool }],
     [
         'g5_backlight_auto_level',
         {
