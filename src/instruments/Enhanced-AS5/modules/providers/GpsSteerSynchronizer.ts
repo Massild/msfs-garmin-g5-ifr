@@ -12,6 +12,15 @@ export class GpsSteerSynchronizer extends ReactiveProvider {
         false
     )
 
+    // Added by Michael Livingston
+    // Purpose: Do not rewrite the heading bug from LNAV (GPSS) when the aircraft opts in, so the pilot's heading bug stays where it was set.
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.1 (heading mode)
+    // Notes: Opt-in per aircraft (L:AS5_EXT_AP); default behaviour unchanged.
+    private readonly extAp = this.consume(
+        this.bus.getSubscriber<G5CustomEvents>().on('ext_ap'),
+        false
+    )
+
     private readonly fdBank = this.consume(
         this.bus.getSubscriber<G5CustomEvents>().on('flight_director_bank'),
         0
@@ -32,6 +41,10 @@ export class GpsSteerSynchronizer extends ReactiveProvider {
     }
 
     onUpdate(): void {
+        if (this.extAp.get()) {
+            return
+        }
+
         if (!this.gpssEnabled.get()) {
             return
         }
