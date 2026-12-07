@@ -96,6 +96,8 @@ export class G5AutopilotProvider extends ReactiveProvider {
     private readonly machSelected: ConsumerSubject<number>
     private readonly iasSelected: ConsumerSubject<number>
     private readonly altitudeSelected: ConsumerSubject<number>
+    private readonly extAp: ConsumerSubject<boolean>
+    private readonly altitudeHoldRef: ConsumerSubject<number>
     private readonly verticalSpeedSelected: ConsumerSubject<number>
 
     get subjects(): APInfoBarSubjects {
@@ -143,6 +145,8 @@ export class G5AutopilotProvider extends ReactiveProvider {
         this.machSelected = this.watch(sub.on('ap_mach_selected'), 0)
         this.iasSelected = this.watch(sub.on('ap_ias_selected'), 0)
         this.altitudeSelected = this.watch(sub.on('ap_altitude_selected'), 0)
+        this.extAp = this.watch(sub.on('ext_ap'), false)
+        this.altitudeHoldRef = this.watch(sub.on('ap_altitude_hold_ref'), 0)
         this.verticalSpeedSelected = this.watch(sub.on('ap_vs_selected'), 0)
 
         this.apState = this.track(this.consume(sub.on('ap_master'), false).map(masterSlotState))
@@ -282,7 +286,13 @@ export class G5AutopilotProvider extends ReactiveProvider {
         switch (mode) {
             case APVerticalModes.ALT:
             case APVerticalModes.CAP:
-                return formatFeet(this.altitudeSelected.get())
+                // Added by Michael Livingston
+                // Purpose: Show the ALT reference from the hold slot (slot 2), not the altitude bug, because the two differ on a GFC 500 style autopilot.
+                // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.5.2.3 (ALT hold)
+                // Notes: Opt-in per aircraft; default behaviour unchanged.
+                return formatFeet(
+                    this.extAp.get() ? this.altitudeHoldRef.get() : this.altitudeSelected.get()
+                )
             case APVerticalModes.VS:
                 return formatVerticalSpeed(this.verticalSpeedSelected.get())
             case APVerticalModes.FLC:

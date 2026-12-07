@@ -84,6 +84,11 @@ export interface G5CustomEvents {
     // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2 (autopilot operation)
     // Notes: Opt-in per aircraft; default behaviour unchanged.
     ext_ap: boolean
+    // Added by Michael Livingston
+    // Purpose: The altitude hold target lives in its own slot (slot 2) so the bug and the hold reference can differ.
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.5.2.3 (ALT hold)
+    // Notes: Opt-in per aircraft; default behaviour unchanged.
+    ap_altitude_hold_ref: number
 }
 
 /** Root topics of indexed G5 events. Only their index-suffixed variants are published. */
@@ -155,6 +160,7 @@ const G5_CUSTOM_SIMVARS = new Map<
     ['ap_bank_hold', { name: 'AUTOPILOT BANK HOLD', type: SimVarValueType.Bool }],
     ['ap_airspeed_in_mach', { name: 'L:XMLVAR_AirSpeedIsInMach', type: SimVarValueType.Bool }],
     ['ext_ap', { name: 'L:AS5_EXT_AP', type: SimVarValueType.Bool }],
+    ['ap_altitude_hold_ref', { name: 'AUTOPILOT ALTITUDE LOCK VAR:2', type: SimVarValueType.Feet }],
     [
         'g5_backlight_auto_level',
         {
