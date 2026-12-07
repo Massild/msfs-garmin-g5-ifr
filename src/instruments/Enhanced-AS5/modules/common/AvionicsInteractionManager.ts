@@ -18,6 +18,8 @@ const KNOB_RESET_MS = 600
 const KNOB_BIG_INCREMENT = 5
 const KNOB_ACCEL_DAMPENING_MS = 35
 const ALTITUDE_STEP_FEET = 100
+const EXT_ALTITUDE_SYNC_STEP_FEET = 10
+const MAX_SELECTED_ALTITUDE_FEET = 50000
 const MIN_BARO_HPA = 948
 const MAX_BARO_HPA = 1084
 const HPA_TO_KOHLSMAN = 16
@@ -72,6 +74,7 @@ export class AvionicsInteractionManager {
     private readonly OATUnitSub: UserSetting<OATUnit>
 
     readonly gpssEnabled: ConsumerSubject<boolean>
+    private readonly extAp: ConsumerSubject<boolean>
 
     constructor(bus: EventBus, settings: G5Settings) {
         this.baroUnitSub = settings.getSetting('g5BaroUnit')
@@ -85,6 +88,7 @@ export class AvionicsInteractionManager {
         this.selectedAltitude = ConsumerSubject.create(sub.on('ap_altitude_selected'), 0)
         this.baroInHg = ConsumerSubject.create(sub.on('altimeter_baro_setting_inhg'), 29.92)
         this.gpssEnabled = ConsumerSubject.create(sub.on('gpss_enabled'), false)
+        this.extAp = ConsumerSubject.create(sub.on('ext_ap'), false)
         this.oatCelsius = ConsumerSubject.create(sub.on('ambient_temp_c').withPrecision(1), 0)
 
         this.selectedHeading = headingSelected.map(normalizeDegrees360)
@@ -132,17 +136,42 @@ export class AvionicsInteractionManager {
         this.changeOBS(-1)
     }
 
+    // Added by Michael Livingston
+    // Purpose: With a GFC 500 style autopilot the altitude knob and sync change only the altitude bug (slot 1) and never the altitude hold target; sync rounds to 10 ft.
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.5.1 (normal altitude controls)
+    // Notes: Opt-in per aircraft; default behaviour unchanged.
     incrementAltitude(): void {
+        if (this.extAp.get()) {
+            this.setSelectedAltitude(this.selectedAltitude.get() + ALTITUDE_STEP_FEET)
+            return
+        }
         this.setSimVar('K:AP_ALT_VAR_INC', ALTITUDE_STEP_FEET)
     }
 
     decrementAltitude(): void {
+        if (this.extAp.get()) {
+            this.setSelectedAltitude(this.selectedAltitude.get() - ALTITUDE_STEP_FEET)
+            return
+        }
         this.setSimVar('K:AP_ALT_VAR_DEC', ALTITUDE_STEP_FEET)
     }
 
     syncAltitude(): void {
+        if (this.extAp.get()) {
+            const rounded =
+                Math.round(Simplane.getAltitude() / EXT_ALTITUDE_SYNC_STEP_FEET) *
+                EXT_ALTITUDE_SYNC_STEP_FEET
+            this.setSelectedAltitude(rounded)
+            return
+        }
         const rounded = Math.round(Simplane.getAltitude() / ALTITUDE_STEP_FEET) * ALTITUDE_STEP_FEET
         this.setSimVar('K:AP_ALT_VAR_SET_ENGLISH', rounded)
+    }
+
+    /** Writes the altitude bug (slot 1) directly, so slot 0 (all slots) and the hold slot stay untouched. */
+    private setSelectedAltitude(feet: number): void {
+        const clamped = Math.min(MAX_SELECTED_ALTITUDE_FEET, Math.max(0, Math.round(feet)))
+        SimVar.SetSimVarValue('AUTOPILOT ALTITUDE LOCK VAR:1', SimVarValueType.Feet, clamped)
     }
 
     changeBaroUnits(unit: BaroUnit): void {

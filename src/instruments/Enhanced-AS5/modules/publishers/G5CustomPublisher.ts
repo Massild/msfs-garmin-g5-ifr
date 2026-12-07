@@ -79,6 +79,11 @@ export interface G5CustomEvents {
     ap_bank_hold: boolean
     /** Whether the airspeed reference is displayed in Mach. */
     ap_airspeed_in_mach: boolean
+    // Added by Michael Livingston
+    // Purpose: Per-aircraft opt-in flag for the GFC 500 style autopilot extensions. The aircraft's cockpit code sets L:AS5_EXT_AP to 1.
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2 (autopilot operation)
+    // Notes: Opt-in per aircraft; default behaviour unchanged.
+    ext_ap: boolean
 }
 
 /** Root topics of indexed G5 events. Only their index-suffixed variants are published. */
@@ -149,6 +154,7 @@ const G5_CUSTOM_SIMVARS = new Map<
     ['ap_wing_leveler', { name: 'AUTOPILOT WING LEVELER', type: SimVarValueType.Bool }],
     ['ap_bank_hold', { name: 'AUTOPILOT BANK HOLD', type: SimVarValueType.Bool }],
     ['ap_airspeed_in_mach', { name: 'L:XMLVAR_AirSpeedIsInMach', type: SimVarValueType.Bool }],
+    ['ext_ap', { name: 'L:AS5_EXT_AP', type: SimVarValueType.Bool }],
     [
         'g5_backlight_auto_level',
         {
