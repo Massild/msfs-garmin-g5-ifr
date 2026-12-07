@@ -256,6 +256,8 @@ export class PfdContent extends DisplayComponent<PfdContentProps> implements Avi
                     <div id="PfdMain">
                         <div id="Horizon">
                             <AttitudeIndicatorComponent tas={airspeed.trueAirspeed} bus={bus} />
+                            {/* Added by Michael Livingston. Purpose: TRIM UP / TRIM DOWN prompt over the pitch scale. Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.3.1. Notes: Opt-in per aircraft; default behaviour unchanged. */}
+                            <div class="ext-trim-prompt">{autopilot.extTrimPrompt}</div>
                             <AligningBanner phase={startupPhase} />
                         </div>
                         <div id="Altimeter">

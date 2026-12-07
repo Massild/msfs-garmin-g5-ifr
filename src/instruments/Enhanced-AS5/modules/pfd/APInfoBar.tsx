@@ -28,6 +28,7 @@ export interface APInfoBarSubjects {
     extActive: Subscribable<boolean>
     extMasterLabel: Subscribable<string>
     extMasterState: Subscribable<ExtMasterState>
+    extTrimPrompt: Subscribable<string>
 }
 
 export interface APInfoBarProps extends APInfoBarSubjects, ComponentProps {}

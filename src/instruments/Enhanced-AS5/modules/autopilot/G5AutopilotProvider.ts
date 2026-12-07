@@ -104,6 +104,8 @@ export class G5AutopilotProvider extends ReactiveProvider {
     private readonly extIasRef: ConsumerSubject<number>
     private readonly extLvl: ConsumerSubject<boolean>
     private readonly extCws: ConsumerSubject<boolean>
+    private readonly extTrimPromptValue: ConsumerSubject<number>
+    private readonly extTrimPrompt = Subject.create('')
 
     // Added by Michael Livingston
     // Purpose: Master slot of a GFC 500 style autopilot: AP (green), CW (white) during control wheel steering.
@@ -128,6 +130,7 @@ export class G5AutopilotProvider extends ReactiveProvider {
             extActive: this.extActive,
             extMasterLabel: this.extMasterLabel,
             extMasterState: this.extMasterState,
+            extTrimPrompt: this.extTrimPrompt,
         }
     }
 
@@ -170,6 +173,7 @@ export class G5AutopilotProvider extends ReactiveProvider {
         this.extIasRef = this.watch(sub.on('ext_ias_ref'), 0)
         this.extLvl = this.watch(sub.on('ext_lvl'), false)
         this.extCws = this.watch(sub.on('ext_cws'), false)
+        this.extTrimPromptValue = this.watch(sub.on('ext_trim_prompt'), 0)
         this.verticalSpeedSelected = this.watch(sub.on('ap_vs_selected'), 0)
 
         this.apState = this.track(this.consume(sub.on('ap_master'), false).map(masterSlotState))
@@ -385,6 +389,16 @@ export class G5AutopilotProvider extends ReactiveProvider {
         this.verticalArmedSecondary.set(displayed[1] ?? '')
         this.verticalReference.set(this.resolveReference(data.verticalActive))
         this.updateExtMaster()
+        this.updateExtTrimPrompt()
+    }
+
+    // Added by Michael Livingston
+    // Purpose: TRIM UP / TRIM DOWN prompt over the pitch scale.
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.3.1 (trim prompt)
+    // Notes: Opt-in per aircraft; default behaviour unchanged.
+    private updateExtTrimPrompt(): void {
+        const prompt = this.extAp.get() ? this.extTrimPromptValue.get() : 0
+        this.extTrimPrompt.set(prompt === 1 ? 'TRIM UP' : prompt === 2 ? 'TRIM DOWN' : '')
     }
 
     // Added by Michael Livingston

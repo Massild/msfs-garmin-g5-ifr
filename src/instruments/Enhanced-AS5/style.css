@@ -1412,6 +1412,39 @@ as5-element #PFD .ap-infobar .ap-ext-master[state='cw'] {
     color: var(--white);
 }
 
+/* Added by Michael Livingston
+ * Purpose: TRIM UP / TRIM DOWN prompt over the pitch scale (aircraft with no pitch trim servo).
+ * Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.3.1 (trim prompt)
+ * Notes: Opt-in per aircraft; default behaviour unchanged. */
+as5-element #PFD .ext-trim-prompt {
+    position: absolute;
+    left: 50%;
+    top: 22%;
+    transform: translateX(-50%);
+    z-index: 5;
+    padding: 0 0.4em;
+    font-family: 'OpenSans-Bold';
+    font-size: 22px;
+    line-height: 1.2;
+    color: var(--black);
+    background-color: var(--yellow);
+    border-radius: 3px;
+    animation: ext-trim-prompt-flash 1s infinite;
+}
+as5-element #PFD .ext-trim-prompt:empty {
+    display: none;
+}
+@keyframes ext-trim-prompt-flash {
+    0%,
+    74.9% {
+        opacity: 1;
+    }
+    75%,
+    100% {
+        opacity: 0.25;
+    }
+}
+
 /* ---- Selected altitude box blink animations ---- */
 
 @keyframes alt-alert-within1000-flash {

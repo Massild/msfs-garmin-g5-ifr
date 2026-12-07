@@ -103,6 +103,11 @@ export interface G5CustomEvents {
     ext_ias_ref: number
     ext_lvl: boolean
     ext_cws: boolean
+    // Added by Michael Livingston
+    // Purpose: TRIM UP / TRIM DOWN prompt over the pitch scale (0 none, 1 up, 2 down) for aircraft with no pitch trim servo.
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.3.1 (trim prompt)
+    // Notes: Opt-in per aircraft; default behaviour unchanged.
+    ext_trim_prompt: number
 }
 
 /** Root topics of indexed G5 events. Only their index-suffixed variants are published. */
@@ -181,6 +186,7 @@ const G5_CUSTOM_SIMVARS = new Map<
     ['ext_ias_ref', { name: 'L:AS5_EXT_AP_IAS_REF', type: SimVarValueType.Knots }],
     ['ext_lvl', { name: 'L:AS5_EXT_AP_LVL', type: SimVarValueType.Bool }],
     ['ext_cws', { name: 'L:AS5_EXT_AP_CWS', type: SimVarValueType.Bool }],
+    ['ext_trim_prompt', { name: 'L:AS5_EXT_AP_TRIM_PROMPT', type: SimVarValueType.Number }],
     [
         'g5_backlight_auto_level',
         {
