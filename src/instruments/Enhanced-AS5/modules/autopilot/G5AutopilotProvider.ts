@@ -98,6 +98,8 @@ export class G5AutopilotProvider extends ReactiveProvider {
     private readonly altitudeSelected: ConsumerSubject<number>
     private readonly extAp: ConsumerSubject<boolean>
     private readonly altitudeHoldRef: ConsumerSubject<number>
+    private readonly extAltsArmed: ConsumerSubject<boolean>
+    private readonly extAltsCapture: ConsumerSubject<boolean>
     private readonly verticalSpeedSelected: ConsumerSubject<number>
 
     get subjects(): APInfoBarSubjects {
@@ -147,6 +149,8 @@ export class G5AutopilotProvider extends ReactiveProvider {
         this.altitudeSelected = this.watch(sub.on('ap_altitude_selected'), 0)
         this.extAp = this.watch(sub.on('ext_ap'), false)
         this.altitudeHoldRef = this.watch(sub.on('ap_altitude_hold_ref'), 0)
+        this.extAltsArmed = this.watch(sub.on('ext_alts_armed'), false)
+        this.extAltsCapture = this.watch(sub.on('ext_alts_capture'), false)
         this.verticalSpeedSelected = this.watch(sub.on('ap_vs_selected'), 0)
 
         this.apState = this.track(this.consume(sub.on('ap_master'), false).map(masterSlotState))
@@ -259,7 +263,12 @@ export class G5AutopilotProvider extends ReactiveProvider {
     private resolveVerticalActive(): APVerticalModes {
         if (this.glideslopeActive.get()) return this.glidepathMode()
         if (this.altitudeHold.get()) {
-            return this.altitudeArm.get() ? APVerticalModes.CAP : APVerticalModes.ALT
+            // Added by Michael Livingston
+            // Purpose: With the aircraft's own capture logic, show ALTS (capturing) only while it is capturing, otherwise ALT.
+            // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.5.2.2 (ALTS)
+            // Notes: Opt-in per aircraft; default behaviour unchanged.
+            const capturing = this.extAp.get() ? this.extAltsCapture.get() : this.altitudeArm.get()
+            return capturing ? APVerticalModes.CAP : APVerticalModes.ALT
         }
         if (this.flcActive.get() || this.machHold.get()) return APVerticalModes.FLC
         if (this.verticalSpeedHold.get()) return APVerticalModes.VS
@@ -273,6 +282,15 @@ export class G5AutopilotProvider extends ReactiveProvider {
 
     private resolveAltitudeArmed(verticalActive: APVerticalModes): APAltitudeModes {
         if (verticalActive === APVerticalModes.CAP) return APAltitudeModes.ALTS
+        // Added by Michael Livingston
+        // Purpose: Show ALTS armed only when the aircraft's own code has actually armed a capture, not whenever PIT, VS or IAS is active.
+        // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.5.2.2 (ALTS)
+        // Notes: Opt-in per aircraft; default behaviour unchanged.
+        if (this.extAp.get()) {
+            return this.extAltsArmed.get() && ALTITUDE_CAPTURE_ARMING_MODES.includes(verticalActive)
+                ? APAltitudeModes.ALTS
+                : APAltitudeModes.NONE
+        }
         return ALTITUDE_CAPTURE_ARMING_MODES.includes(verticalActive)
             ? APAltitudeModes.ALTS
             : APAltitudeModes.NONE

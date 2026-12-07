@@ -89,6 +89,12 @@ export interface G5CustomEvents {
     // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.5.2.3 (ALT hold)
     // Notes: Opt-in per aircraft; default behaviour unchanged.
     ap_altitude_hold_ref: number
+    // Added by Michael Livingston
+    // Purpose: The aircraft's own code arms and runs the selected altitude capture; the G5 shows ALTS only when it says so.
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.5.2.2 (ALTS)
+    // Notes: Opt-in per aircraft; default behaviour unchanged.
+    ext_alts_armed: boolean
+    ext_alts_capture: boolean
 }
 
 /** Root topics of indexed G5 events. Only their index-suffixed variants are published. */
@@ -161,6 +167,8 @@ const G5_CUSTOM_SIMVARS = new Map<
     ['ap_airspeed_in_mach', { name: 'L:XMLVAR_AirSpeedIsInMach', type: SimVarValueType.Bool }],
     ['ext_ap', { name: 'L:AS5_EXT_AP', type: SimVarValueType.Bool }],
     ['ap_altitude_hold_ref', { name: 'AUTOPILOT ALTITUDE LOCK VAR:2', type: SimVarValueType.Feet }],
+    ['ext_alts_armed', { name: 'L:AS5_EXT_AP_ALTS_ARMED', type: SimVarValueType.Bool }],
+    ['ext_alts_capture', { name: 'L:AS5_EXT_AP_ALTS_CAPTURE', type: SimVarValueType.Bool }],
     [
         'g5_backlight_auto_level',
         {
