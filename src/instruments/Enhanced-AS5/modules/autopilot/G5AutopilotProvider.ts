@@ -105,6 +105,7 @@ export class G5AutopilotProvider extends ReactiveProvider {
     private readonly extLvl: ConsumerSubject<boolean>
     private readonly extCws: ConsumerSubject<boolean>
     private readonly extTrimPromptValue: ConsumerSubject<number>
+    private readonly extDisc: ConsumerSubject<number>
     private readonly extTrimPrompt = Subject.create('')
 
     // Added by Michael Livingston
@@ -174,6 +175,7 @@ export class G5AutopilotProvider extends ReactiveProvider {
         this.extLvl = this.watch(sub.on('ext_lvl'), false)
         this.extCws = this.watch(sub.on('ext_cws'), false)
         this.extTrimPromptValue = this.watch(sub.on('ext_trim_prompt'), 0)
+        this.extDisc = this.watch(sub.on('ext_disc'), 0)
         this.verticalSpeedSelected = this.watch(sub.on('ap_vs_selected'), 0)
 
         this.apState = this.track(this.consume(sub.on('ap_master'), false).map(masterSlotState))
@@ -409,7 +411,14 @@ export class G5AutopilotProvider extends ReactiveProvider {
         const ext = this.extAp.get()
         this.extActive.set(ext)
         if (!ext) return
-        if (this.extCws.get()) {
+        const disc = this.extDisc.get()
+        if (disc === 2) {
+            this.extMasterLabel.set('AP')
+            this.extMasterState.set('disc-auto')
+        } else if (disc === 1) {
+            this.extMasterLabel.set('AP')
+            this.extMasterState.set('disc-manual')
+        } else if (this.extCws.get()) {
             this.extMasterLabel.set('CW')
             this.extMasterState.set('cw')
         } else if (this.apState.get() === FmaMasterSlotState.On) {

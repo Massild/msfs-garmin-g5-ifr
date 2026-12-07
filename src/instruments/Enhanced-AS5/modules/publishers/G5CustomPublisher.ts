@@ -108,6 +108,11 @@ export interface G5CustomEvents {
     // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.3.1 (trim prompt)
     // Notes: Opt-in per aircraft; default behaviour unchanged.
     ext_trim_prompt: number
+    // Added by Michael Livingston
+    // Purpose: AP disconnect annunciation: flashing yellow AP for 3 s (manual) or flashing red AP (automatic).
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.3.2
+    // Notes: Opt-in per aircraft; default behaviour unchanged.
+    ext_disc: number
 }
 
 /** Root topics of indexed G5 events. Only their index-suffixed variants are published. */
@@ -187,6 +192,7 @@ const G5_CUSTOM_SIMVARS = new Map<
     ['ext_lvl', { name: 'L:AS5_EXT_AP_LVL', type: SimVarValueType.Bool }],
     ['ext_cws', { name: 'L:AS5_EXT_AP_CWS', type: SimVarValueType.Bool }],
     ['ext_trim_prompt', { name: 'L:AS5_EXT_AP_TRIM_PROMPT', type: SimVarValueType.Number }],
+    ['ext_disc', { name: 'L:AS5_EXT_AP_DISC', type: SimVarValueType.Number }],
     [
         'g5_backlight_auto_level',
         {

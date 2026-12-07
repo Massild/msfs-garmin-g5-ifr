@@ -9,7 +9,7 @@ import { ComponentProps, FSComponent, Subscribable, VNode } from '@microsoft/msf
 import { ReactiveComponent } from '../common/Reactive'
 
 /** State of the extended master slot: off, AP engaged, CW (control wheel steering). */
-export type ExtMasterState = 'off' | 'on' | 'cw'
+export type ExtMasterState = 'off' | 'on' | 'cw' | 'disc-manual' | 'disc-auto'
 
 export interface APInfoBarSubjects {
     apState: Subscribable<FmaMasterSlotState>

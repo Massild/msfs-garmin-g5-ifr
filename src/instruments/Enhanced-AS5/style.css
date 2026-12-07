@@ -1413,6 +1413,31 @@ as5-element #PFD .ap-infobar .ap-ext-master[state='cw'] {
 }
 
 /* Added by Michael Livingston
+ * Purpose: AP disconnect annunciation: flashing yellow AP for 3 s (manual) or flashing red AP (automatic).
+ * Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.3.2
+ * Notes: Opt-in per aircraft; default behaviour unchanged. */
+as5-element #PFD .ap-infobar .ap-ext-master[state='disc-manual'] {
+    color: var(--black);
+    background-color: var(--yellow);
+    animation: ext-disc-flash 1s infinite;
+}
+as5-element #PFD .ap-infobar .ap-ext-master[state='disc-auto'] {
+    color: var(--white);
+    background-color: var(--red);
+    animation: ext-disc-flash 1s infinite;
+}
+@keyframes ext-disc-flash {
+    0%,
+    49.9% {
+        opacity: 1;
+    }
+    50%,
+    100% {
+        opacity: 0.2;
+    }
+}
+
+/* Added by Michael Livingston
  * Purpose: TRIM UP / TRIM DOWN prompt over the pitch scale (aircraft with no pitch trim servo).
  * Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.3.1 (trim prompt)
  * Notes: Opt-in per aircraft; default behaviour unchanged. */
