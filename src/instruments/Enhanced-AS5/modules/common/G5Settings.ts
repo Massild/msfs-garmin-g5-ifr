@@ -17,9 +17,27 @@ export type G5Settings = DefaultUserSettingManager<G5SettingTypes>
 const SAVE_KEY_PREFIX = 'gomez-g5'
 const FALLBACK_AIRCRAFT_MODEL = 'default'
 
+// Added by Michael Livingston
+// Purpose: Let an aircraft opt in to the US style defaults (inHg baro). True when the gauge URL carries ext=1
+//          (htmlgauge line) or the aircraft already sets L:AS5_EXT_AP.
+// Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §2.3 (baro setting units)
+// Notes: Opt-in per aircraft; default behaviour unchanged. The URL parameter route is untested in the sim.
+export function isExtOptIn(): boolean {
+    try {
+        if (/[?&]ext=1\b/.test(window.location.search)) return true
+    } catch {
+        /* ignore */
+    }
+    try {
+        return SimVar.GetSimVarValue('L:AS5_EXT_AP', 'bool') === 1
+    } catch {
+        return false
+    }
+}
+
 export function createG5Settings(bus: EventBus): G5Settings {
     return new DefaultUserSettingManager<G5SettingTypes>(bus, [
-        { name: 'g5BaroUnit', defaultValue: 'hPa' },
+        { name: 'g5BaroUnit', defaultValue: isExtOptIn() ? 'inHg' : 'hPa' },
         { name: 'g5OatUnit', defaultValue: 'None' },
         { name: 'g5TasMode', defaultValue: 'OFF' },
         { name: 'g5BearingPointer1', defaultValue: 'VLOC1' },
