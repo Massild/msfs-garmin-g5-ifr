@@ -22,6 +22,7 @@ import { ValueSelectOverlay } from '../common/ValueSelectOverlay'
 import { VerticalDeviationIndicatorComponent } from '../common/VerticalDeviationIndicator'
 import { BearingPointerDataProvider } from '../providers/BearingPointerDataProvider'
 import { AltimeterSubjects, CDISubjects, CourseGuidance } from '../providers/NavSourceDataProvider'
+import { G5CustomEvents } from '../publishers/G5CustomPublisher'
 import { G5NavEvents } from '../publishers/G5NavPublisher'
 import { HSIComponent } from './HSIndicator'
 import { LeftInfoPanel } from './LeftInfoPanel'
@@ -46,6 +47,23 @@ class WaypointDistanceInfo extends ReactiveComponent<WaypointDistanceInfoProps> 
     private readonly nav1Dme = this.consume(this.nav.on('nav1_dme'), 0)
     private readonly nav2HasDme = this.consume(this.nav.on('nav2_has_dme'), false)
     private readonly nav2Dme = this.consume(this.nav.on('nav2_dme'), 0)
+
+    // Added by Michael Livingston
+    // Purpose: Hide the waypoint distance box when a VOR/LOC source (Nav1/Nav2) is selected on an opted-in aircraft.
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.2 (HSI data fields)
+    // Notes: Opt-in per aircraft; default behaviour unchanged.
+    private readonly extAp = this.consume(
+        this.props.bus.getSubscriber<G5CustomEvents>().on('ext_ap'),
+        false
+    )
+
+    private readonly hidden = this.track(
+        MappedSubject.create(
+            ([ext, source]) => (ext && source !== NavSource.GPS ? 'true' : 'false'),
+            this.extAp,
+            this.props.navSource
+        )
+    )
 
     private readonly mode = this.track(
         this.props.navSource.map(source => (source === NavSource.GPS ? NavSource.GPS : 'VOR'))
@@ -75,7 +93,7 @@ class WaypointDistanceInfo extends ReactiveComponent<WaypointDistanceInfoProps> 
 
     render(): VNode {
         return (
-            <div id="WaypointDistance">
+            <div id="WaypointDistance" hide-vloc={this.hidden}>
                 <div>DIST NM</div>
                 <div id="WaypointDistanceValue" mode={this.mode}>
                     {this.distanceText}

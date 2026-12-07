@@ -8,3 +8,4 @@
 - Added opt-in AP disconnect annunciation: flashing yellow AP (manual) or flashing red AP (automatic), L:AS5_EXT_AP_DISC, G5 Pilot's Guide 3.2.3.2.
 - Added opt-in switch that stops GPSS rewriting the heading bug every frame (L:AS5_EXT_AP), G5 Pilot's Guide 3.2.1.
 - Added opt-in inHg baro default (gauge URL ext=1 or L:AS5_EXT_AP), G5 Pilot's Guide 2.3.
+- Added opt-in hiding of the DIST NM box when Nav1/Nav2 is the source, G5 Pilot's Guide 3.2.2.

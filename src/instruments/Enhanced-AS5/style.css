@@ -536,6 +536,13 @@ as5-element #PageContainer #MFD #Infos #WaypointDistance {
     font-family: 'OpenSans-Bold';
     font-size: 20px;
 }
+/* Added by Michael Livingston
+ * Purpose: Hide the waypoint distance box in VLOC on an opted-in aircraft.
+ * Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.2 (HSI data fields)
+ * Notes: Opt-in per aircraft; default behaviour unchanged. */
+as5-element #PageContainer #MFD #Infos #WaypointDistance[hide-vloc='true'] {
+    display: none;
+}
 as5-element #PageContainer #MFD #Infos #WaypointDistance #WaypointDistanceValue {
     font-size: 25px;
     line-height: 1;
