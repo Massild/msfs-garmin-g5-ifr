@@ -142,7 +142,13 @@ export class AvionicsInteractionManager {
     // Notes: Opt-in per aircraft; default behaviour unchanged.
     incrementAltitude(): void {
         if (this.extAp.get()) {
-            this.setSelectedAltitude(this.selectedAltitude.get() + ALTITUDE_STEP_FEET)
+            // Added by Michael Livingston
+            // Purpose: First click snaps the altitude bug up to the next hundred, then each click adds 100 ft (bug always in hundreds).
+            // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.5.1 (selected altitude in 100 ft steps)
+            // Notes: Opt-in per aircraft; default behaviour unchanged.
+            this.setSelectedAltitude(
+                Math.floor(this.selectedAltitude.get() / ALTITUDE_STEP_FEET + 1e-6) * ALTITUDE_STEP_FEET + ALTITUDE_STEP_FEET,
+            )
             return
         }
         this.setSimVar('K:AP_ALT_VAR_INC', ALTITUDE_STEP_FEET)
@@ -150,7 +156,13 @@ export class AvionicsInteractionManager {
 
     decrementAltitude(): void {
         if (this.extAp.get()) {
-            this.setSelectedAltitude(this.selectedAltitude.get() - ALTITUDE_STEP_FEET)
+            // Added by Michael Livingston
+            // Purpose: First click snaps the altitude bug down to the previous hundred, then each click subtracts 100 ft.
+            // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.5.1 (selected altitude in 100 ft steps)
+            // Notes: Opt-in per aircraft; default behaviour unchanged.
+            this.setSelectedAltitude(
+                Math.ceil(this.selectedAltitude.get() / ALTITUDE_STEP_FEET - 1e-6) * ALTITUDE_STEP_FEET - ALTITUDE_STEP_FEET,
+            )
             return
         }
         this.setSimVar('K:AP_ALT_VAR_DEC', ALTITUDE_STEP_FEET)
