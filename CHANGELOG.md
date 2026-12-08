@@ -11,3 +11,4 @@
 - Added opt-in hiding of the DIST NM box when Nav1/Nav2 is the source, G5 Pilot's Guide 3.2.2.
 - Altitude knob snaps the bug to the next / previous hundred on the first click, then steps 100 ft (G5 Guide 3.2.5.1).
 - Fix: IAS reference read as a plain number (it showed 272 at 140 kt) (G5 Guide 3.2.5.3.9).
+- Altitude capture flown in VS by the aircraft is shown as the capture, not VS (G5 Guide 3.2.5.2.2).

@@ -311,6 +311,12 @@ export class G5AutopilotProvider extends ReactiveProvider {
         // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.5.3.9 (LVL), §3.2.5.3 (IAS)
         // Notes: Opt-in per aircraft; default behaviour unchanged.
         if (this.extAp.get()) {
+            // Added by Michael Livingston
+            // Purpose: The aircraft flies the altitude capture in VS (rate proportional to altitude to go); show it as the
+            //          altitude capture, not as VS.
+            // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.5.2.2 (ALTS)
+            // Notes: Opt-in per aircraft; default behaviour unchanged.
+            if (this.extAltsCapture.get() && this.verticalSpeedHold.get()) return APVerticalModes.CAP
             if (this.extLvl.get() && this.verticalSpeedHold.get()) return APVerticalModes.LEVEL
             if (this.extIas.get() && this.pitchHold.get()) return APVerticalModes.FLC
         }
