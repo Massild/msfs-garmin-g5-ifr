@@ -10,3 +10,4 @@
 - Added opt-in inHg baro default (gauge URL ext=1 or L:AS5_EXT_AP), G5 Pilot's Guide 2.3.
 - Added opt-in hiding of the DIST NM box when Nav1/Nav2 is the source, G5 Pilot's Guide 3.2.2.
 - Altitude knob snaps the bug to the next / previous hundred on the first click, then steps 100 ft (G5 Guide 3.2.5.1).
+- Fix: IAS reference read as a plain number (it showed 272 at 140 kt) (G5 Guide 3.2.5.3.9).

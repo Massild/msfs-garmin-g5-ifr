@@ -188,7 +188,12 @@ const G5_CUSTOM_SIMVARS = new Map<
     ['ext_alts_armed', { name: 'L:AS5_EXT_AP_ALTS_ARMED', type: SimVarValueType.Bool }],
     ['ext_alts_capture', { name: 'L:AS5_EXT_AP_ALTS_CAPTURE', type: SimVarValueType.Bool }],
     ['ext_ias', { name: 'L:AS5_EXT_AP_IAS', type: SimVarValueType.Bool }],
-    ['ext_ias_ref', { name: 'L:AS5_EXT_AP_IAS_REF', type: SimVarValueType.Knots }],
+    // Added by Michael Livingston
+    // Purpose: The aircraft writes the IAS reference as a plain number of knots; reading it as Knots made the sim convert it
+    //          from metres per second (140 kt showed as 272).
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.5.3.9 (IAS mode reference)
+    // Notes: Opt-in per aircraft; default behaviour unchanged.
+    ['ext_ias_ref', { name: 'L:AS5_EXT_AP_IAS_REF', type: SimVarValueType.Number }],
     ['ext_lvl', { name: 'L:AS5_EXT_AP_LVL', type: SimVarValueType.Bool }],
     ['ext_cws', { name: 'L:AS5_EXT_AP_CWS', type: SimVarValueType.Bool }],
     ['ext_trim_prompt', { name: 'L:AS5_EXT_AP_TRIM_PROMPT', type: SimVarValueType.Number }],
