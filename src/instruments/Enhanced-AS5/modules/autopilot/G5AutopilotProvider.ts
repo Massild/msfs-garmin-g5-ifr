@@ -106,6 +106,21 @@ export class G5AutopilotProvider extends ReactiveProvider {
     private readonly extCws: ConsumerSubject<boolean>
     private readonly extTrimPromptValue: ConsumerSubject<number>
     private readonly extDisc: ConsumerSubject<number>
+    // Added by Michael Livingston
+    // Purpose: State of the library autopilot (run by G5 Index=1), mirrored through L:vars so both G5s show the same FMA.
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2 (AFCS modes and annunciations)
+    // Notes: Opt-in per aircraft (&ap=1); default behaviour unchanged.
+    private readonly libOn: ConsumerSubject<boolean>
+    private readonly libLat: ConsumerSubject<number>
+    private readonly libLatArmed: ConsumerSubject<number>
+    private readonly libVert: ConsumerSubject<number>
+    private readonly libVertArmed: ConsumerSubject<number>
+    private readonly libApprArmed: ConsumerSubject<number>
+    private readonly libAltArmed: ConsumerSubject<number>
+    private readonly libCapArmed: ConsumerSubject<boolean>
+    private readonly libAltRef: ConsumerSubject<number>
+    private readonly libVsRef: ConsumerSubject<number>
+    private readonly libIasRef: ConsumerSubject<number>
     private readonly extTrimPrompt = Subject.create('')
 
     // Added by Michael Livingston
@@ -176,6 +191,17 @@ export class G5AutopilotProvider extends ReactiveProvider {
         this.extCws = this.watch(sub.on('ext_cws'), false)
         this.extTrimPromptValue = this.watch(sub.on('ext_trim_prompt'), 0)
         this.extDisc = this.watch(sub.on('ext_disc'), 0)
+        this.libOn = this.watch(sub.on('ext_ap_lib'), false)
+        this.libLat = this.watch(sub.on('ap_lib_lat'), 0)
+        this.libLatArmed = this.watch(sub.on('ap_lib_lat_armed'), 0)
+        this.libVert = this.watch(sub.on('ap_lib_vert'), 0)
+        this.libVertArmed = this.watch(sub.on('ap_lib_vert_armed'), 0)
+        this.libApprArmed = this.watch(sub.on('ap_lib_appr_armed'), 0)
+        this.libAltArmed = this.watch(sub.on('ap_lib_alt_armed'), 0)
+        this.libCapArmed = this.watch(sub.on('ap_lib_cap_armed'), false)
+        this.libAltRef = this.watch(sub.on('ap_lib_alt_ref'), 0)
+        this.libVsRef = this.watch(sub.on('ap_lib_vs_ref'), 0)
+        this.libIasRef = this.watch(sub.on('ap_lib_ias_ref'), 0)
         this.verticalSpeedSelected = this.watch(sub.on('ap_vs_selected'), 0)
 
         this.apState = this.track(this.consume(sub.on('ap_master'), false).map(masterSlotState))
@@ -244,6 +270,18 @@ export class G5AutopilotProvider extends ReactiveProvider {
     }
 
     private resolve(): FmaData {
+        if (this.libOn.get()) {
+            return {
+                ...GarminAPUtils.createEmptyFmaData(),
+                lateralActive: this.libLat.get(),
+                lateralArmed: this.libLatArmed.get(),
+                verticalActive: this.libVert.get(),
+                verticalArmed: this.libVertArmed.get(),
+                verticalApproachArmed: this.libApprArmed.get(),
+                verticalAltitudeArmed: this.libAltArmed.get(),
+                altitudeCaptureArmed: this.libCapArmed.get(),
+            }
+        }
         const lateral = this.resolveLateralModes()
         const verticalActive = this.resolveVerticalActive()
         const verticalAltitudeArmed = this.resolveAltitudeArmed(verticalActive)
@@ -316,7 +354,8 @@ export class G5AutopilotProvider extends ReactiveProvider {
             //          altitude capture, not as VS.
             // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.5.2.2 (ALTS)
             // Notes: Opt-in per aircraft; default behaviour unchanged.
-            if (this.extAltsCapture.get() && this.verticalSpeedHold.get()) return APVerticalModes.CAP
+            if (this.extAltsCapture.get() && this.verticalSpeedHold.get())
+                return APVerticalModes.CAP
             if (this.extLvl.get() && this.verticalSpeedHold.get()) return APVerticalModes.LEVEL
             if (this.extIas.get() && this.pitchHold.get()) return APVerticalModes.FLC
         }
@@ -351,6 +390,19 @@ export class G5AutopilotProvider extends ReactiveProvider {
     }
 
     private resolveReference(mode: APVerticalModes): string {
+        if (this.libOn.get()) {
+            switch (mode) {
+                case APVerticalModes.ALT:
+                case APVerticalModes.CAP:
+                    return formatFeet(this.libAltRef.get())
+                case APVerticalModes.VS:
+                    return formatVerticalSpeed(this.libVsRef.get())
+                case APVerticalModes.FLC:
+                    return formatKnots(this.libIasRef.get())
+                default:
+                    return ''
+            }
+        }
         switch (mode) {
             case APVerticalModes.ALT:
             case APVerticalModes.CAP:
@@ -405,7 +457,7 @@ export class G5AutopilotProvider extends ReactiveProvider {
     // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.3.1 (trim prompt)
     // Notes: Opt-in per aircraft; default behaviour unchanged.
     private updateExtTrimPrompt(): void {
-        const prompt = this.extAp.get() ? this.extTrimPromptValue.get() : 0
+        const prompt = this.extAp.get() || this.libOn.get() ? this.extTrimPromptValue.get() : 0
         this.extTrimPrompt.set(prompt === 1 ? 'TRIM UP' : prompt === 2 ? 'TRIM DOWN' : '')
     }
 
@@ -414,7 +466,7 @@ export class G5AutopilotProvider extends ReactiveProvider {
     // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.1.7 (CWS)
     // Notes: Opt-in per aircraft; default behaviour unchanged.
     private updateExtMaster(): void {
-        const ext = this.extAp.get()
+        const ext = this.extAp.get() || this.libOn.get()
         this.extActive.set(ext)
         if (!ext) return
         const disc = this.extDisc.get()
