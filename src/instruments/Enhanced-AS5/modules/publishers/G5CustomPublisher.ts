@@ -113,6 +113,21 @@ export interface G5CustomEvents {
     // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.2.3.2
     // Notes: Opt-in per aircraft; default behaviour unchanged.
     ext_disc: number
+    // Added by Michael Livingston
+    // Purpose: State of the library autopilot, written as L:vars by the G5 that runs it (Index 1) so that both G5s can show the same modes.
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.1 (AFCS overview), §3.2 (modes)
+    // Notes: Opt-in per aircraft (autopilot flag ap=1); default behaviour unchanged.
+    ext_ap_lib: boolean
+    ap_lib_lat: number
+    ap_lib_lat_armed: number
+    ap_lib_vert: number
+    ap_lib_vert_armed: number
+    ap_lib_appr_armed: number
+    ap_lib_alt_armed: number
+    ap_lib_cap_armed: boolean
+    ap_lib_alt_ref: number
+    ap_lib_vs_ref: number
+    ap_lib_ias_ref: number
 }
 
 /** Root topics of indexed G5 events. Only their index-suffixed variants are published. */
@@ -198,6 +213,21 @@ const G5_CUSTOM_SIMVARS = new Map<
     ['ext_cws', { name: 'L:AS5_EXT_AP_CWS', type: SimVarValueType.Bool }],
     ['ext_trim_prompt', { name: 'L:AS5_EXT_AP_TRIM_PROMPT', type: SimVarValueType.Number }],
     ['ext_disc', { name: 'L:AS5_EXT_AP_DISC', type: SimVarValueType.Number }],
+    // Added by Michael Livingston
+    // Purpose: L:vars carrying the library autopilot's state to both G5s.
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.1 (AFCS overview), §3.2 (modes)
+    // Notes: Opt-in per aircraft (autopilot flag ap=1); default behaviour unchanged.
+    ['ext_ap_lib', { name: 'L:AS5_AP_LIB', type: SimVarValueType.Bool }],
+    ['ap_lib_lat', { name: 'L:AS5_AP_LAT', type: SimVarValueType.Number }],
+    ['ap_lib_lat_armed', { name: 'L:AS5_AP_LAT_ARM', type: SimVarValueType.Number }],
+    ['ap_lib_vert', { name: 'L:AS5_AP_VERT', type: SimVarValueType.Number }],
+    ['ap_lib_vert_armed', { name: 'L:AS5_AP_VERT_ARM', type: SimVarValueType.Number }],
+    ['ap_lib_appr_armed', { name: 'L:AS5_AP_APPR_ARM', type: SimVarValueType.Number }],
+    ['ap_lib_alt_armed', { name: 'L:AS5_AP_ALT_ARM', type: SimVarValueType.Number }],
+    ['ap_lib_cap_armed', { name: 'L:AS5_AP_CAP_ARM', type: SimVarValueType.Bool }],
+    ['ap_lib_alt_ref', { name: 'L:AS5_AP_ALT_REF', type: SimVarValueType.Number }],
+    ['ap_lib_vs_ref', { name: 'L:AS5_AP_VS_REF', type: SimVarValueType.Number }],
+    ['ap_lib_ias_ref', { name: 'L:AS5_AP_IAS_REF', type: SimVarValueType.Number }],
     [
         'g5_backlight_auto_level',
         {

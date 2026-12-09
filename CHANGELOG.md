@@ -12,3 +12,4 @@
 - Altitude knob snaps the bug to the next / previous hundred on the first click, then steps 100 ft (G5 Guide 3.2.5.1).
 - Fix: IAS reference read as a plain number (it showed 272 at 140 kt) (G5 Guide 3.2.5.3.9).
 - Altitude capture flown in VS by the aircraft is shown as the capture, not VS (G5 Guide 3.2.5.2.2).
+- Opt-in (&ap=1 or L:AS5_AP_REQ): G5 Index=1 runs the Garmin GFC 500 autopilot from the Garmin avionics library; Index=2 only displays (G5 Guide 3.1).

@@ -35,6 +35,23 @@ export function isExtOptIn(): boolean {
     }
 }
 
+// Added by Michael Livingston
+// Purpose: Opt-in switch for running the Garmin library autopilot inside this G5 (only Index=1 uses it).
+// Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.1 (AFCS overview)
+// Notes: Opt-in per aircraft (&ap=1 or L:AS5_AP_REQ=1); default behaviour unchanged. URL route untested in the sim.
+export function isApOptIn(): boolean {
+    try {
+        if (/[?&]ap=1\b/.test(window.location.search)) return true
+    } catch {
+        /* ignore */
+    }
+    try {
+        return SimVar.GetSimVarValue('L:AS5_AP_REQ', 'bool') === 1
+    } catch {
+        return false
+    }
+}
+
 export function createG5Settings(bus: EventBus): G5Settings {
     return new DefaultUserSettingManager<G5SettingTypes>(bus, [
         { name: 'g5BaroUnit', defaultValue: isExtOptIn() ? 'inHg' : 'hPa' },

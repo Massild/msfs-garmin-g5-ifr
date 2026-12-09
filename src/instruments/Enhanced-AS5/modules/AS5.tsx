@@ -14,13 +14,20 @@ import {
     VNode,
 } from '@microsoft/msfs-sdk'
 
+import { ExtAutopilotHost } from './autopilot/ExtAutopilot'
 import { G5AutopilotProvider } from './autopilot/G5AutopilotProvider'
 import { AvionicsInteractionManager } from './common/AvionicsInteractionManager'
 import { AvionicsPage, PageId } from './common/AvionicsPage'
 import { BacklightDialog } from './common/BacklightDialog'
 import { BootScreen } from './common/BootScreen'
 import { CountdownDialog } from './common/CountdownDialog'
-import { createG5Settings, G5Settings, loadAndAutoSaveG5Settings } from './common/G5Settings'
+import {
+    createG5Settings,
+    G5Settings,
+    isApOptIn,
+    loadAndAutoSaveG5Settings,
+} from './common/G5Settings'
+import { NavSource } from './common/Nav'
 import { MfdContent } from './mfd/MFD'
 import { PfdContent } from './pfd/PFD'
 import { AirspeedDataProvider } from './providers/AirspeedDataProvider'
@@ -150,6 +157,7 @@ export class AS5 extends BaseInstrument {
     private navSourceProvider?: NavSourceDataProvider
     private airspeedProvider?: AirspeedDataProvider
     private navdataStack?: NavdataStack
+    private extAutopilot?: ExtAutopilotHost
     private apAnnunciationProvider?: G5AutopilotProvider
     private gpsSynchronizer?: GpsSteerSynchronizer
     private powerSwitch?: G5PowerSwitch
@@ -250,10 +258,28 @@ export class AS5 extends BaseInstrument {
         this.navPublisher?.onUpdate()
         this.startupSystem?.onUpdate()
         this.navdataStack?.onUpdate()
+        this.updateExtAutopilot()
         this.airspeedProvider?.onUpdate(this.deltaTime)
         if (this.isElectricityAvailable()) {
             this.gpsSynchronizer?.onUpdate()
         }
+    }
+
+    // Added by Michael Livingston
+    // Purpose: Start and run the library autopilot, on G5 Index=1 only, while powered. Index=2 only displays.
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.1 (AFCS overview)
+    // Notes: Opt-in per aircraft (&ap=1); default behaviour unchanged.
+    private updateExtAutopilot(): void {
+        if (this.isMfdInstrument || !this.navdataStack) return
+        if (!this.extAutopilot) {
+            if (!isApOptIn() || !this.isElectricityAvailable()) return
+            this.extAutopilot = new ExtAutopilotHost(
+                this.navdataStack.flightPlanner,
+                () => this.navSourceProvider?.activeSource.get() ?? NavSource.GPS
+            )
+            this.extAutopilot.start()
+        }
+        if (this.isElectricityAvailable()) this.extAutopilot.update()
     }
 
     protected isElectricityAvailable(): boolean {

@@ -54,6 +54,13 @@ export class NavdataStack {
     private readonly calculator: FlightPathCalculator
     private readonly planner: FlightPlanner
     private readonly fms: Fms
+    // Added by Michael Livingston
+    // Purpose: Lets the opt-in library autopilot share this G5's flight planner.
+    // Reference: G5 Pilot's Guide 190-02072-00 Rev. N, §3.1 (AFCS overview)
+    // Notes: Opt-in per aircraft; default behaviour unchanged.
+    get flightPlanner(): FlightPlanner {
+        return this.planner
+    }
     private readonly lnav: LNavComputer
     private readonly routeSync = new GarminFlightPlanRouteSyncManager()
     private readonly publisher: Publisher<G5NavdataEvents>
